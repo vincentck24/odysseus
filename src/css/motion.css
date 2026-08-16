@@ -1,0 +1,82 @@
+/*
+ * motion.css — every animation in the app, and the switch that turns them off.
+ *
+ * The reduced-motion block at the bottom is not a courtesy: this thing gets
+ * opened at 06:30 and at 23:00, and motion that is pleasant at one of those is
+ * not necessarily pleasant at the other.
+ */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulseRec {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--bronze-wash); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+@keyframes drawKnot {
+  from { stroke-dashoffset: var(--knot-len, 120); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sealCrack {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  40% { transform: scale(1.12) rotate(-4deg); }
+  100% { transform: scale(0.9) rotate(6deg); opacity: 0; }
+}
+
+/* View changes: a short rise, staggered just enough to read as sequence. */
+.view { animation: rise var(--mid) var(--ease) both; }
+.view > * { animation: rise var(--mid) var(--ease) both; }
+.view > *:nth-child(1) { animation-delay: 0ms; }
+.view > *:nth-child(2) { animation-delay: 30ms; }
+.view > *:nth-child(3) { animation-delay: 60ms; }
+.view > *:nth-child(4) { animation-delay: 90ms; }
+.view > *:nth-child(5) { animation-delay: 120ms; }
+.view > *:nth-child(n + 6) { animation-delay: 150ms; }
+
+.toast { animation: toastIn var(--mid) var(--ease-spring) both; }
+.dialog, .palette-box { animation: rise var(--mid) var(--ease) both; }
+.scrim { animation: fade var(--fast) var(--ease) both; }
+
+.rec-dot[data-recording="true"] { animation: pulseRec 1.2s ease-in-out infinite; }
+
+/* The knot ties itself when the mast rule is committed. */
+.mast-knot--tying path { animation: drawKnot var(--slow) var(--ease) both; }
+
+/* The seal breaks on the morning of a trial. */
+.seal--breaking { animation: sealCrack var(--slow) var(--ease) both; }
+
+.voyage-tick[data-today="true"] { animation: glow 2.6s var(--ease) infinite; }
+
+/* Counters count up rather than appearing, but only once, on reveal. */
+.stat-value[data-counting="true"] { animation: fade var(--mid) var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The user's own switch, independent of the OS setting. */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
