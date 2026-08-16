@@ -15,6 +15,7 @@ import {
 import { exportJSON, exportMarkdown, importJSON, daysSinceExport, toJSON } from '../export.js';
 import { TOTAL_DAYS, formatDate, dateOfDay } from '../schedule.js';
 import { audio } from '../storage.js';
+import { syncStatus, disconnect, markAllDirty, flushDirty, SYNC } from '../sync.js';
 
 function applyTheme(value) {
   state.settings.theme = value;
@@ -35,6 +36,61 @@ export function initSettings() {
     document.documentElement.dataset.theme = state.settings.theme;
   }
   if (state.settings.reduceMotion) document.documentElement.dataset.motion = 'off';
+}
+
+function syncBlock(ctx) {
+  const { status, code, detail } = syncStatus();
+  const live = status === SYNC.LIVE;
+
+  return el(`div.panel${live ? '.panel--held' : ''}`, {}, [
+    el('div.row-between', {}, [
+      el('span.panel-title', { text: 'Sync' }),
+      el('span.sync-pill', { dataset: { state: status } }, [
+        el('span.sync-dot'),
+        el('span', {
+          text: live ? `Synced · ${code}`
+            : status === SYNC.LOCAL ? 'This device only'
+              : 'Not connected',
+        }),
+      ]),
+    ]),
+    el('p.panel-note', {
+      text: live
+        ? 'Changes appear on your other devices within a second or two, and are queued if you go offline.'
+        : detail || 'The log is kept on this device. Enter your code to sync it.',
+    }),
+    live
+      ? el('div.row.wrap', { style: { gap: '0.5rem' } }, [
+        el('button.btn.btn--sm', {
+          text: 'Push everything now',
+          onclick: async () => {
+            markAllDirty();
+            await flushDirty();
+            toast('Pushed.', 'good');
+          },
+        }),
+        el('button.btn.btn--sm.btn--danger', {
+          text: 'Use a different code',
+          onclick: async () => {
+            const ok = await confirmAction({
+              title: 'Disconnect this device?',
+              body: 'The log stays on the server under the current code. This device stops syncing until you enter a code again.',
+              confirmLabel: 'Disconnect',
+              danger: true,
+            });
+            if (!ok) return;
+            disconnect();
+            ctx.rerender();
+          },
+        }),
+      ])
+      : null,
+    live
+      ? el('span.tiny.faint', {
+        text: 'Anyone with this code can read the log. Four digits is ten thousand guesses — keep it to yourself.',
+      })
+      : null,
+  ]);
 }
 
 function storageBlock() {
@@ -128,6 +184,8 @@ function backupBlock(ctx) {
               if (!ok) return;
               Object.assign(state, parsed);
               save({ immediate: true });
+              markAllDirty();
+              await flushDirty();
               toast('Restored.', 'good');
               ctx.rerender();
             } catch (err) {
@@ -153,6 +211,8 @@ function backupBlock(ctx) {
                   const parsed = importJSON(text);
                   Object.assign(state, parsed);
                   save({ immediate: true });
+                  markAllDirty();
+                  await flushDirty();
                   close();
                   toast('Restored.', 'good');
                   ctx.rerender();
@@ -180,6 +240,7 @@ export function settingsView(ctx) {
   return el('div.view', {}, [
     el('h2', { text: 'Settings' }),
 
+    syncBlock(ctx),
     storageBlock(),
     backupBlock(ctx),
 

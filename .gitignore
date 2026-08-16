@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# Built by build.js and published by Actions; not committed.
+docs/

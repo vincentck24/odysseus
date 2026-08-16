@@ -9,8 +9,12 @@
 import { el, svg, ICONS, toast, dialog, closeDialog, clearNode, debounce } from './ui.js';
 import {
   state, save, flush, currentDay, position, dayProgress, setupComplete,
-  storageHealth, trialStats, failureModes,
+  storageHealth, trialStats, failureModes, registerDirtyHook,
 } from './state.js';
+import {
+  initSync, syncStatus, onSyncChange, markDirty, flushDirty, markAllDirty, SYNC,
+} from './sync.js';
+import { connectView } from './views/connect.js';
 import {
   TOTAL_DAYS, POSITION, planFor, formatDate, dateOfDay, TRIAL_DAYS, RETEST,
 } from './schedule.js';
@@ -135,7 +139,21 @@ function buildNav() {
       type: 'button',
       onclick: openPalette,
     }, [el('span', { text: 'Search' }), el('span.rail-count', { text: '/' })]),
+    el('div', { style: { padding: '0.5rem 0.75rem' } }, syncPill()),
   ]));
+}
+
+/** Small, permanent, honest: is this log reaching the server or not. */
+function syncPill() {
+  const { status, code, detail } = syncStatus();
+  const label = status === SYNC.LIVE ? `Synced · ${code}`
+    : status === SYNC.CONNECTING ? 'Connecting…'
+      : status === SYNC.LOCAL ? 'On this device only'
+        : 'Not connected';
+  return el('span.sync-pill', {
+    dataset: { state: status },
+    title: detail || (status === SYNC.LIVE ? 'Changes reach your other devices.' : ''),
+  }, [el('span.sync-dot'), el('span', { text: label })]);
 }
 
 /* -------------------------------------------------------- special routes */
@@ -150,6 +168,19 @@ function resolveView() {
     if (viewDay === 30) return auditView;
   }
   return VIEWS[route] || todayView;
+}
+
+/**
+ * True while the device still has to be told where its log lives. Once it has
+ * a code — or the user has explicitly chosen to work offline — the app opens
+ * straight to Today and never asks again.
+ */
+let bypassConnect = false;
+
+function needsConnecting() {
+  if (bypassConnect) return false;
+  const { status } = syncStatus();
+  return status === SYNC.NEEDS_CONFIG || status === SYNC.NEEDS_CODE || status === SYNC.LOCAL;
 }
 
 function banner() {
@@ -271,8 +302,20 @@ function openPalette() {
 /* ---------------------------------------------------------------- render */
 
 function render() {
-  buildNav();
   clearNode(main);
+
+  if (needsConnecting()) {
+    // No nav while connecting: there is nothing to navigate to yet.
+    clearNode(railNav);
+    clearNode(tabbar);
+    main.append(connectView({
+      rerender: () => render(),
+      onConnected: () => { bypassConnect = true; render(); },
+    }));
+    return;
+  }
+
+  buildNav();
   const notices = banner();
   const view = resolveView()(ctx);
   if (notices.length) {
@@ -284,6 +327,36 @@ function render() {
   }
   main.append(view);
 }
+
+/* ------------------------------------------------------- remote redraws */
+
+/**
+ * A change arriving from another device must never take the sentence out from
+ * under whoever is typing. If a field has focus the redraw waits for the blur;
+ * the state itself is already updated, so nothing is lost by drawing it late.
+ */
+let redrawPending = false;
+
+function isEditing() {
+  const active = document.activeElement;
+  return active instanceof HTMLElement
+    && (active.isContentEditable || ['INPUT', 'TEXTAREA'].includes(active.tagName));
+}
+
+function renderFromSync() {
+  if (isEditing()) {
+    redrawPending = true;
+    return;
+  }
+  render();
+}
+
+document.addEventListener('focusout', () => {
+  if (!redrawPending) return;
+  redrawPending = false;
+  // Let the click that moved focus land before the DOM is replaced.
+  setTimeout(() => { if (!isEditing()) render(); }, 120);
+});
 
 /* ------------------------------------------------------------- shortcuts */
 
@@ -309,8 +382,9 @@ document.addEventListener('keydown', (e) => {
 
 /* ------------------------------------------------------------------ boot */
 
-function boot() {
+async function boot() {
   initSettings();
+  registerDirtyHook(markDirty);
 
   const app = el('div.app', {}, [railNav, main]);
   document.body.append(app, tabbar);
@@ -319,12 +393,21 @@ function boot() {
   if (pos.state === POSITION.AFTER) viewDay = TOTAL_DAYS;
   else if (pos.state === POSITION.BEFORE) viewDay = 1;
 
+  // Gate on the connect screen until this device has a config and a code.
+  // Pushing any pre-existing local work is handled inside connect(), so it
+  // happens whether the code came from storage or was just typed in.
+  render();
+  await initSync();
   render();
 
-  // A day's work is worth more than a debounce window.
-  window.addEventListener('beforeunload', flush);
+  onSyncChange(renderFromSync);
+
+  // A day's work is worth more than a debounce window. Firestore's offline
+  // queue survives a reload anyway, but the local mirror should not lag it.
+  const persistNow = () => { flush(); flushDirty(); };
+  window.addEventListener('beforeunload', persistNow);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flush();
+    if (document.visibilityState === 'hidden') persistNow();
   });
 
   // Crossing midnight mid-session should move the app to the new day.
@@ -341,8 +424,20 @@ function boot() {
   }, 60000);
 }
 
+function start() {
+  boot().catch((error) => {
+    // Never leave a blank page: if boot dies, say so and let them still export.
+    console.error('Boot failed', error);
+    clearNode(main);
+    main.append(el('div.view', {}, el('div.panel.panel--trial', {}, [
+      el('span.panel-title', { text: 'The app failed to start' }),
+      el('p.panel-note', { text: String(error?.message || error) }),
+    ])));
+  });
+}
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('DOMContentLoaded', start);
 } else {
-  boot();
+  start();
 }

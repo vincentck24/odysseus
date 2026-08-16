@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#090e13"/>
+  <!-- The thirty days as a ring, with the four trials standing proud of it. -->
+  <g fill="none" stroke="#c7952f" stroke-width="14" stroke-linecap="round">
+    <circle cx="256" cy="256" r="150" stroke="#22303b"/>
+  </g>
+  <g stroke="#c7952f" stroke-width="16" stroke-linecap="round">
+    <path d="M256 106 v34"/><path d="M256 372 v34"/>
+    <path d="M106 256 h34"/><path d="M372 256 h34"/>
+  </g>
+  <g stroke="#b44c66" stroke-width="16" stroke-linecap="round">
+    <path d="M150 150 l24 24"/><path d="M338 338 l24 24"/>
+    <path d="M362 150 l-24 24"/><path d="M174 338 l-24 24"/>
+  </g>
+  <!-- A sail, for the return. -->
+  <path d="M256 176 L316 300 H196 Z" fill="#e6e3da"/>
+  <path d="M256 176 v148" stroke="#090e13" stroke-width="10"/>
+</svg>

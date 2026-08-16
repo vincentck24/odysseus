@@ -1,12 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+  charset first, and within the first 1024 bytes. Without it the log renders as
+  mojibake the moment it contains a Frühbesprechung or an em-dash — which this
+  one does, everywhere.
+-->
+<meta charset="utf-8" />
 <title>The Odysseus Protocol</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="A thirty-day training log: six daily constants, twelve rotating drills, four trials with witnesses." />
+<meta name="description" content="A thirty-day training log: eight daily constants, twelve rotating drills, four trials with witnesses." />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#090e13" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Odysseus" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <!--{{STYLES}}-->
+</head>
+<body>
 <noscript>
   <p style="padding:2rem;font-family:system-ui;color:#e6e3da;background:#090e13">
     The Odysseus Protocol needs JavaScript: the whole app is the log, and the log runs in your browser.
   </p>
 </noscript>
 <!--{{SCRIPT}}-->
+<script>
+  // Registered outside the module so a service-worker failure can never stop
+  // the app booting. Skipped on file:// where it is not available anyway.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "The Odysseus Protocol",
+  "short_name": "Odysseus",
+  "description": "A thirty-day training log: eight daily constants, twelve rotating drills, four trials with witnesses.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090e13",
+  "theme_color": "#090e13",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

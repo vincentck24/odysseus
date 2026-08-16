@@ -111,10 +111,32 @@ function emit() {
   for (const fn of listeners) fn(state);
 }
 
-/** Debounced write. Every mutation goes through here; nothing writes directly. */
-export function save({ immediate = false } = {}) {
+/**
+ * The sync layer registers here at boot. Done this way round so that state.js
+ * depends on nothing — importing sync.js from here would be a cycle, and the
+ * build refuses those.
+ */
+let dirtyHook = null;
+export function registerDirtyHook(fn) {
+  dirtyHook = fn;
+}
+
+/**
+ * Debounced write. Every mutation goes through here; nothing writes directly.
+ *
+ * `section` names the document that changed ('meta', 'day:16', 'trial:2') so
+ * the sync layer can push one document instead of the whole log. `localOnly`
+ * is for applying something that came *from* the server — writing it back
+ * would be an echo.
+ */
+export function save(opts = {}) {
+  const { immediate = false, localOnly = false, section = 'meta' } =
+    typeof opts === 'string' ? { section: opts } : opts;
+
   state.meta.lastSaved = Date.now();
   emit();
+  if (!localOnly && dirtyHook) dirtyHook(section);
+
   if (saveTimer) clearTimeout(saveTimer);
   if (immediate) return void write(state);
   saveTimer = setTimeout(() => write(state), 250);
@@ -135,13 +157,52 @@ export function resetAll() {
 
 /* ------------------------------------------------------------- accessors */
 
+/**
+ * Reading a day must not create one.
+ *
+ * The heatmap and the voyage strip read all thirty days on every render. When
+ * this function materialised them, the log filled with thirty blank days, they
+ * were pushed to the server as real documents, and those blanks then merged
+ * back over another device's actual entries. So a read hands out a throwaway
+ * blank that is never stored; only `setDay` promotes one into the record.
+ */
+const blanks = new Map();
+
 export function day(n) {
-  if (!state.days[n]) state.days[n] = emptyDay(n);
+  if (state.days[n]) return state.days[n];
+  if (!blanks.has(n)) blanks.set(n, emptyDay(n));
+  return blanks.get(n);
+}
+
+function mutableDay(n) {
+  if (!state.days[n]) {
+    state.days[n] = blanks.get(n) || emptyDay(n);
+    blanks.delete(n);
+  }
   return state.days[n];
 }
 
 export function hasDay(n) {
   return Object.prototype.hasOwnProperty.call(state.days, n);
+}
+
+/**
+ * Whether a day holds anything worth storing. Guards against writing a day
+ * that only exists because something looked at it.
+ */
+export function dayHasContent(d) {
+  if (!d) return false;
+  return !!(
+    d.mast?.rule || d.mast?.committedAt || d.mast?.held !== null
+    || d.pause?.won10 || d.pause?.lost10 || d.pause?.won90 || d.pause?.lost90
+    || d.noPreamble || d.beggar?.done || d.beggar?.untilAsked
+    || d.dread?.text || d.dread?.done || d.book?.done
+    || d.memo?.recorded || d.memo?.destroyed
+    || d.log?.roomRead || d.log?.polyphemus || d.log?.force
+    || d.drill?.done || Object.values(d.drill?.fields || {}).some(Boolean)
+    || d.training?.strength || d.training?.zone2
+    || d.sirensIntact !== null
+  );
 }
 
 export function trialState(n) {
@@ -179,10 +240,15 @@ export function amend(n, field) {
 
 /** Single entry point for writing to a day, so amendments are never missed. */
 export function setDay(n, mutate, { field = null } = {}) {
-  const d = day(n);
+  const d = mutableDay(n);
   if (!isOpen(n) && d.closedAt) amend(n, field);
   mutate(d);
-  save();
+  save(`day:${n}`);
+}
+
+/** Writing to a trial, routed so it syncs as its own document. */
+export function saveTrial(n) {
+  save(`trial:${n}`);
 }
 
 /* ---------------------------------------------------------- completeness */

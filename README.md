@@ -8,21 +8,54 @@ happened so that Day 30 argues from evidence rather than memory.
 
 > Do not optimize for appearing clever. Optimize for achieving the objective.
 
+Runs on **GitHub Pages**, with **Firebase** holding the log.
+
 ## Running it
 
 ```
-node build.js          # src/ → docs/index.html, one self-contained file
-node --test test/schedule.test.mjs
+node build.js                    # src/ -> docs/
+node --test "test/*.test.mjs"
+python3 -m http.server -d docs 8901
 ```
 
-Then open `docs/index.html` directly, or serve `docs/` over HTTP. There are no
-dependencies, no install step, and no lockfile. The built file is committed, so
-a fresh clone works immediately.
+No dependencies and no install step: the Firebase SDK is vendored in
+`src/vendor/`, so there is nothing to fetch at build time or at runtime.
+GitHub Actions builds `docs/` and deploys it on every push — set
+**Settings -> Pages -> Source: GitHub Actions** once.
 
 `build.js` concatenates the ES modules in dependency order and strips their
 import/export keywords. That is only safe while every top-level name is unique
 across modules, so the build fails loudly on a collision rather than emitting
-something subtly wrong.
+something subtly wrong. It also asserts the built page is a complete document
+with a charset — Pages serves the file bare, and an undeclared encoding turns
+every `Frühbesprechung` in the log into mojibake.
+
+## Setting up Firebase
+
+Once, in the console, then never again:
+
+1. **Add project** — call it `odysseus-protocol`.
+2. **Build -> Firestore Database -> Create** — production mode, region `eur3`.
+3. **Build -> Authentication -> Sign-in method -> Anonymous -> Enable.**
+4. **Firestore -> Rules** — paste `firestore.rules` from this repo, Publish.
+5. **Authentication -> Settings -> Authorized domains** — add `vincentck24.github.io`.
+6. **Project settings -> Your apps -> Web** — copy the `firebaseConfig` block.
+
+Step 6 goes either into `src/firebase-config.js` (committed, so every future
+device works with no setup) or straight into the app's setup screen, which
+stores it on that device and connects immediately.
+
+## The code, and what it does not protect
+
+One four-digit code, entered once per device and remembered. The same code on
+your phone and your laptop opens the same log; that is the whole mechanism.
+
+Be clear-eyed about the trade: **the code is the only lock.** Anonymous sign-in
+satisfies "must be signed in", but it does not identify you, so anyone who
+guesses your four digits reads everything — and there are only ten thousand of
+them. `firestore.rules` denies `list`, which stops the collection being
+enumerated wholesale and forces one blind guess at a time, but it does not
+change the arithmetic. Treat the code as being exactly as sensitive as the log.
 
 ## What it holds
 
@@ -52,22 +85,46 @@ ones, and the sirens in week two.
 
 ## Your data
 
-Everything lives in this browser: the log in `localStorage`, the recordings in
-IndexedDB. Nothing is uploaded and the app makes no network requests.
+The log lives in Firestore under `protocols/{code}`, with **one document per
+day** — so the phone and the laptop editing different days can never collide,
+and two edits to the same day merge field by field instead of one device
+overwriting the other's whole entry.
 
-Storage is **per-site**. If you open the app from two different addresses, they
-keep two separate logs. Pick one and stay on it for the thirty days.
+`localStorage` is kept as a mirror, and Firestore's own persistent cache queues
+writes made offline and drains them on reconnect. A day logged in a Yerevan flat
+with no signal is not a day lost.
 
-Settings reports whether storage is actually persisting, and says plainly when
-it is not. Export to JSON regularly — the whole log is one cleared cache away
-from gone, and the app will start nagging after a week without a backup.
+Device preferences — theme, reduced motion, the time-travel preview — stay
+local on purpose. Previewing day 22 on the laptop should not move the phone.
 
-The daily voice memo is genuinely deleted after one playback, as specified. The
-Day 1 and Day 30 baselines are kept and played side by side in the audit.
+**Recordings never leave the device.** They are too large for a Firestore
+document, so they stay in IndexedDB: the Day 1 and Day 30 baselines live on
+whichever device recorded them, and the daily memo is genuinely deleted after
+one playback, as specified. Export from Settings if you want them elsewhere.
 
-There is no service worker. The page is a single file, so it works from `file://`
-and stays in the browser cache, but if you want guaranteed offline access
-(Yerevan, days 12–28), save `docs/index.html` to the device.
+Export to JSON anyway. The app nags after a week without a backup.
+
+## Offline
+
+Installable as a PWA — add it to your home screen and it opens like an app. The
+service worker pre-caches the page, the icon, and the vendored Firebase SDK, so
+a cold start with no connection still reaches the log rather than a blank page.
+The SDK is also loaded dynamically rather than as a static import, so if it ever
+fails to load the app falls back to local storage instead of failing to boot.
+
+## Refreshing the vendored SDK
+
+`src/vendor/*.js` are untouched upstream files:
+
+```
+for f in firebase-app.js firebase-auth.js firebase-firestore.js; do
+  curl -sSo "src/vendor/$f" "https://www.gstatic.com/firebasejs/11.6.1/$f"
+done
+```
+
+Upstream's auth and firestore bundles reference `firebase-app.js` by absolute
+gstatic URL; `build.js` rewrites that to a relative path when copying, and fails
+the build if it cannot.
 
 ## Keyboard
 

@@ -12,7 +12,7 @@ import {
   el, svg, field, textInput, textArea, checkbox, binary, countdown,
   toast, confirmAction, ICONS, vibrate,
 } from '../ui.js';
-import { state, trialState, currentDay, save, day, lineStats } from '../state.js';
+import { state, trialState, currentDay, saveTrial, day, lineStats } from '../state.js';
 import { planFor, formatDate, dateOfDay, TRIAL_DAYS } from '../schedule.js';
 import { TRIALS } from '../content.js';
 
@@ -40,7 +40,7 @@ function witnesses(t, ctx) {
       w,
       el('button', {
         type: 'button', text: '×', 'aria-label': `Remove ${w}`,
-        onclick: () => { st.witnesses.splice(i, 1); save(); ctx.rerender(); },
+        onclick: () => { st.witnesses.splice(i, 1); saveTrial(t.n); ctx.rerender(); },
       }),
     ]));
   });
@@ -53,7 +53,7 @@ function witnesses(t, ctx) {
     if (e.key !== 'Enter' || !draft.trim()) return;
     e.preventDefault();
     st.witnesses = [...(st.witnesses || []), draft.trim()];
-    save();
+    saveTrial(t.n);
     ctx.rerender();
   });
 
@@ -68,7 +68,7 @@ function witnesses(t, ctx) {
         onclick: () => {
           if (!draft.trim()) return;
           st.witnesses = [...(st.witnesses || []), draft.trim()];
-          save();
+          saveTrial(t.n);
           ctx.rerender();
         },
       }),
@@ -84,13 +84,13 @@ function fieldsFor(t, st, ctx, target = 'fields') {
         binary({
           value: st[target][f.id] ?? null,
           yes: 'Yes', no: 'No',
-          onChange: (v) => { st[target][f.id] = v; save(); ctx.rerender(); },
+          onChange: (v) => { st[target][f.id] = v; saveTrial(t.n); ctx.rerender(); },
         }),
       ]);
     }
     return field(f.label, f.type === 'line'
-      ? textInput({ value: st[target][f.id] || '', onInput: (v) => { st[target][f.id] = v; save(); } })
-      : textArea({ value: st[target][f.id] || '', rows: 3, onInput: (v) => { st[target][f.id] = v; save(); } }));
+      ? textInput({ value: st[target][f.id] || '', onInput: (v) => { st[target][f.id] = v; saveTrial(t.n); } })
+      : textArea({ value: st[target][f.id] || '', rows: 3, onInput: (v) => { st[target][f.id] = v; saveTrial(t.n); } }));
   });
 }
 
@@ -113,7 +113,7 @@ function weekOneReview(t, ctx) {
         field(p.label, textArea({
           value: st.review[p.id] || '',
           rows: 2,
-          onInput: (v) => { st.review[p.id] = v; save(); },
+          onInput: (v) => { st.review[p.id] = v; saveTrial(t.n); },
         })),
         seeded?.length
           ? el('div.stack-sm', {}, [
@@ -121,7 +121,7 @@ function weekOneReview(t, ctx) {
             ...seeded.map((l) => el('button.chip', {
               type: 'button',
               text: `Day ${l.day}: ${l.text.slice(0, 50)}`,
-              onclick: () => { st.review[p.id] = l.text; save(); ctx.rerender(); },
+              onclick: () => { st.review[p.id] = l.text; saveTrial(t.n); ctx.rerender(); },
             })),
           ])
           : p.seed
@@ -155,7 +155,7 @@ function negotiation(t, ctx) {
       readonly: locked,
       onInput: (v) => {
         st.negotiation.fields[f.id] = v;
-        save();
+        saveTrial(t.n);
         if (lockBtn) lockBtn.disabled = !allWritten();
       },
     }))),
@@ -167,13 +167,13 @@ function negotiation(t, ctx) {
             binary({
               value: st.negotiation.outcome[f.id] ?? null,
               yes: 'Held', no: 'Moved',
-              onChange: (v) => { st.negotiation.outcome[f.id] = v; save(); ctx.rerender(); },
+              onChange: (v) => { st.negotiation.outcome[f.id] = v; saveTrial(t.n); ctx.rerender(); },
             }),
           ])
           : field(f.label, textArea({
             value: st.negotiation.outcome[f.id] || '',
             rows: 3,
-            onInput: (v) => { st.negotiation.outcome[f.id] = v; save(); },
+            onInput: (v) => { st.negotiation.outcome[f.id] = v; saveTrial(t.n); },
           })))),
       ])
       : (lockBtn = el('button.btn.btn--primary', {
@@ -187,7 +187,7 @@ function negotiation(t, ctx) {
           });
           if (!ok) return;
           st.negotiation.lockedAt = Date.now();
-          save();
+          saveTrial(t.n);
           vibrate([16, 60, 16]);
           ctx.rerender();
           toast('Terms locked.', 'good');
@@ -213,7 +213,7 @@ function toastBuilder(t, ctx) {
         value: st.structure[b.id] || '',
         rows: 3,
         placeholder: '—',
-        onInput: (v) => { st.structure[b.id] = v; save(); },
+        onInput: (v) => { st.structure[b.id] = v; saveTrial(t.n); },
       })),
     ])));
 
@@ -223,7 +223,7 @@ function toastBuilder(t, ctx) {
         el('span.panel-title', { text: 'Structure' }),
         el('button.btn.btn--sm', {
           text: noNotes ? 'Show the words' : 'No-notes mode',
-          onclick: () => { st.noNotes = !noNotes; save(); ctx.rerender(); },
+          onclick: () => { st.noNotes = !noNotes; saveTrial(t.n); ctx.rerender(); },
         }),
       ]),
       el('p.panel-note', { text: 'Situation → obstacle → decision → consequence. In no-notes mode only the four beats remain.' }),
@@ -242,7 +242,7 @@ function toastBuilder(t, ctx) {
             value: st.after[f.id] ?? null,
             yes: 'Yes', no: 'No',
             onChange: (v) => {
-              st.after[f.id] = v; save(); ctx.rerender();
+              st.after[f.id] = v; saveTrial(t.n); ctx.rerender();
               if (f.invert && v) toast('Noted. The apology is the tell — worth a line in tonight\'s log.', 'bad');
             },
           }),
@@ -253,7 +253,7 @@ function toastBuilder(t, ctx) {
         : field(f.label, textArea({
           value: st.after[f.id] || '',
           rows: 2,
-          onInput: (v) => { st.after[f.id] = v; save(); },
+          onInput: (v) => { st.after[f.id] = v; saveTrial(t.n); },
         })))),
     ]),
   ]);
@@ -273,13 +273,13 @@ function mountainGate(t, ctx) {
         checkbox({
           label: i.label,
           checked: !!st.gate[i.id],
-          onChange: (v) => { st.gate[i.id] = v; save(); ctx.rerender(); },
+          onChange: (v) => { st.gate[i.id] = v; saveTrial(t.n); ctx.rerender(); },
         }),
         i.requiresName && st.gate[i.id]
           ? field('Who you told', textInput({
             value: st.gateName || '',
             placeholder: 'Name, and how they can reach you',
-            onInput: (v) => { st.gateName = v; save(); },
+            onInput: (v) => { st.gateName = v; saveTrial(t.n); },
           }))
           : null,
       ])),
@@ -294,7 +294,7 @@ function mountainGate(t, ctx) {
         label: 'I was the person who said it',
         witnessed: true,
         checked: !!st.bonusDone,
-        onChange: (v) => { st.bonusDone = v; save(); ctx.rerender(); },
+        onChange: (v) => { st.bonusDone = v; saveTrial(t.n); ctx.rerender(); },
       }),
     ]),
   ]);
@@ -351,7 +351,7 @@ function trialCard(t, ctx) {
       onChange: (v) => {
         st.done = v;
         st.completedAt = v ? Date.now() : null;
-        save();
+        saveTrial(t.n);
         ctx.rerender();
         if (v && !st.witnesses?.length) toast('Completed, but no witnesses recorded.', 'bad');
         else if (v) toast('Trial recorded.', 'good');
