@@ -1,0 +1,28 @@
+// Paste this into: Firebase console → Firestore Database → Rules → Publish.
+//
+// Anonymous sign-in is what satisfies `request.auth != null`. It does not
+// identify you — the four-digit code does — so the code is the only thing
+// standing between this log and anyone who guesses it. Two consequences worth
+// being clear-eyed about:
+//
+//   * `allow list: if false` is load-bearing. Without it a single query would
+//     return every protocol document at once, and guessing would be pointless.
+//     With it, an attacker has to blind-guess one document at a time.
+//   * There are still only ten thousand four-digit codes. This is a deliberate
+//     trade for the convenience of typing four digits; treat the code itself
+//     as being as sensitive as the log.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /protocols/{code} {
+      allow get, create, update: if request.auth != null;
+      allow list: if false;
+      allow delete: if false;
+
+      match /{document=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}

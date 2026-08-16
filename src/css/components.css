@@ -1,0 +1,468 @@
+/* components.css — the instrument's parts. */
+
+/* ------------------------------------------------------------------ panel */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.panel--flush { padding: 0; overflow: hidden; }
+.panel--quiet { background: transparent; border-color: var(--line-soft); }
+
+/* A left stripe is only used where it carries meaning: a trial, a warning,
+   a locked record. Never as decoration. */
+.panel--trial { border-left: 2px solid var(--wine); }
+.panel--warn { border-left: 2px solid var(--bronze); background: var(--bronze-wash); }
+.panel--held { border-left: 2px solid var(--verdigris); }
+.panel--sealed { opacity: 0.62; }
+
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.panel-title { font-family: var(--font-display); font-size: var(--t-md); font-weight: 600; }
+.panel-note { font-size: var(--t-sm); color: var(--ink-dim); line-height: 1.5; }
+
+/* ----------------------------------------------------------------- badges */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0.15em 0.5em;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.badge--bronze { color: var(--bronze); border-color: var(--bronze-edge); background: var(--bronze-wash); }
+.badge--verdigris { color: var(--verdigris); border-color: var(--verdigris-edge); background: var(--verdigris-wash); }
+.badge--wine { color: var(--wine); border-color: var(--wine-edge); background: var(--wine-wash); }
+.badge--home { color: var(--place-home); border-color: currentColor; }
+.badge--away { color: var(--place-away); border-color: currentColor; }
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 2.5rem;
+  padding: 0 var(--s4);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.btn:hover { background: var(--surface-3); border-color: var(--line-strong); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.btn[disabled]:active { transform: none; }
+
+.btn--primary {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--ground-deep);
+}
+.btn--primary:hover { background: var(--bronze-bright); border-color: var(--bronze-bright); }
+
+.btn--ghost { background: transparent; border-color: var(--line); }
+.btn--ghost:hover { background: var(--surface-2); }
+
+.btn--danger { color: var(--wine); border-color: var(--wine-edge); background: transparent; }
+.btn--danger:hover { background: var(--wine-wash); }
+
+.btn--sm { min-height: 2rem; padding: 0 var(--s3); font-size: var(--t-xs); }
+.btn--block { width: 100%; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.icon-btn:hover { color: var(--ink); background: var(--surface-2); }
+
+/* ----------------------------------------------------------------- fields */
+
+.field { display: flex; flex-direction: column; gap: var(--s1); }
+.field-label {
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.field-hint { font-size: var(--t-sm); color: var(--ink-dim); font-style: italic; }
+
+.input, .textarea, .select {
+  width: 100%;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.55rem var(--s3);
+  color: var(--ink);
+  font-size: var(--t-base);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.input:hover, .textarea:hover { border-color: var(--line-strong); }
+.input:focus, .textarea:focus, .select:focus {
+  border-color: var(--bronze);
+  background: var(--surface);
+  outline: none;
+}
+.input::placeholder, .textarea::placeholder { color: var(--ink-faint); opacity: 1; }
+
+.textarea { resize: vertical; min-height: 4.5rem; line-height: 1.5; }
+.textarea--log { font-family: var(--font-log); font-size: var(--t-sm); }
+.input--log { font-family: var(--font-log); font-size: var(--t-sm); }
+.input[readonly], .textarea[readonly] { background: var(--surface-2); color: var(--ink-mid); cursor: default; }
+
+/* --------------------------------------------------- check: the tick mark */
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.check input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.check-box {
+  flex: none;
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--ground);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease),
+    transform var(--mid) var(--ease-spring);
+}
+.check:hover .check-box { border-color: var(--bronze); }
+.check input:focus-visible + .check-box { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.check-box svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.check-box path {
+  fill: none;
+  stroke: var(--ground-deep);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--mid) var(--ease) 40ms;
+}
+.check input:checked + .check-box {
+  background: var(--verdigris);
+  border-color: var(--verdigris);
+  transform: scale(1.08);
+}
+.check input:checked + .check-box path { stroke-dashoffset: 0; }
+
+.check-body { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.check-label { font-size: var(--t-base); line-height: 1.4; transition: color var(--fast) var(--ease); }
+.check input:checked ~ .check-body .check-label { color: var(--ink-dim); }
+.check-sub { font-size: var(--t-sm); color: var(--ink-faint); line-height: 1.45; }
+
+/* A witnessed item is marked, because those are the ones that get skipped. */
+.check--witnessed .check-label::after {
+  content: "witnessed";
+  margin-left: 0.5em;
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wine);
+  vertical-align: 0.1em;
+}
+
+/* --------------------------------------------------------- binary toggle */
+
+.binary { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.binary button {
+  min-height: 2.25rem;
+  padding: 0 var(--s4);
+  background: transparent;
+  border: 0;
+  color: var(--ink-dim);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.binary button + button { border-left: 1px solid var(--line-strong); }
+.binary button:hover { background: var(--surface-2); color: var(--ink); }
+.binary button[aria-pressed="true"] { color: var(--ground-deep); }
+.binary button[data-value="yes"][aria-pressed="true"] { background: var(--verdigris); }
+.binary button[data-value="no"][aria-pressed="true"] { background: var(--wine); }
+
+/* ------------------------------------------------------------- the tally */
+
+.tally { display: flex; align-items: center; gap: var(--s2); }
+.tally-btn {
+  width: 2.25rem; height: 2.25rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink); font-size: var(--t-md); font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.tally-btn:hover { background: var(--surface-3); }
+.tally-btn:active { transform: scale(0.93); }
+.tally-btn--won:hover { border-color: var(--verdigris); color: var(--verdigris); }
+.tally-btn--lost:hover { border-color: var(--wine); color: var(--wine); }
+.tally-count { font-size: var(--t-lg); font-weight: 600; min-width: 1.6em; text-align: center; }
+.tally-count--won { color: var(--verdigris); }
+.tally-count--lost { color: var(--wine); }
+
+/* ------------------------------------------------------------ the timers */
+
+.timer { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+.timer-caption {
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.timer-dial { position: relative; width: 5.25rem; height: 5.25rem; flex: none; }
+.timer-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: var(--line); stroke-width: 3; }
+.timer-sweep {
+  fill: none;
+  stroke: var(--bronze);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke var(--mid) var(--ease);
+}
+.timer[data-state="done"] .timer-sweep { stroke: var(--verdigris); }
+.timer[data-state="idle"] .timer-sweep { stroke: var(--line-strong); }
+.timer-readout {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--font-log);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.timer-readout small { font-size: var(--t-xs); color: var(--ink-faint); font-weight: 500; letter-spacing: 0.08em; }
+
+/* ------------------------------------------------------------- the mast */
+
+.mast-plaque {
+  background: var(--ground-deep);
+  border: 1px solid var(--bronze-edge);
+  border-radius: var(--radius);
+  padding: var(--s4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+.mast-rule {
+  font-family: var(--font-display);
+  font-size: var(--t-md);
+  line-height: 1.4;
+  color: var(--ink);
+  flex: 1 1 auto;
+}
+.mast-knot { flex: none; width: 2rem; height: 2rem; color: var(--bronze); }
+.mast-knot path {
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* --------------------------------------------------------------- meters */
+
+.meter { height: 4px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+.meter-fill { height: 100%; background: var(--bronze); border-radius: 2px; transition: width var(--slow) var(--ease); }
+.meter-fill--verdigris { background: var(--verdigris); }
+.meter-fill--wine { background: var(--wine); }
+
+.stat { display: flex; flex-direction: column; gap: 0.1rem; }
+.stat-value { font-size: var(--t-xl); font-weight: 600; font-family: var(--font-display); line-height: 1.1; }
+.stat-label { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); font-weight: 600; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--s4); }
+
+/* --------------------------------------------------------------- the tabs */
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: flex;
+  background: color-mix(in srgb, var(--ground-deep) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Must sit after the rule above, not in base.css: same specificity, and the
+   later declaration wins. The rail replaces the tab bar on wide screens. */
+@media (min-width: 60rem) {
+  .tabbar { display: none; }
+}
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0.5rem 0.25rem 0.45rem;
+  background: none; border: 0;
+  color: var(--ink-faint);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease);
+}
+.tab svg { width: 1.25rem; height: 1.25rem; }
+.tab[aria-current="page"] { color: var(--bronze); }
+.tab-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--wine); }
+
+.rail-link {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: 0.5rem var(--s3);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-dim);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.rail-link svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.rail-link:hover { color: var(--ink); background: var(--surface); }
+.rail-link[aria-current="page"] {
+  color: var(--bronze);
+  background: var(--bronze-wash);
+  border-color: var(--bronze-edge);
+}
+.rail-count { margin-left: auto; font-size: var(--t-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------- toasts */
+
+.toasts {
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex; flex-direction: column; gap: var(--s2);
+  width: min(26rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+@media (min-width: 60rem) { .toasts { bottom: var(--s5); } }
+
+.toast {
+  pointer-events: auto;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--bronze);
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+  font-size: var(--t-sm);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: var(--s3);
+}
+.toast--good { border-left-color: var(--verdigris); }
+.toast--bad { border-left-color: var(--wine); }
+
+/* --------------------------------------------------------------- dialog */
+
+.scrim {
+  position: fixed; inset: 0; z-index: 70;
+  background: var(--overlay);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: var(--s4);
+}
+@media (min-width: 45rem) { .scrim { align-items: center; } }
+
+.dialog {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  width: min(34rem, 100%);
+  max-height: min(80dvh, 44rem);
+  overflow-y: auto;
+  padding: var(--s5);
+  display: flex; flex-direction: column; gap: var(--s4);
+}
+
+/* ------------------------------------------------------ command palette */
+
+.palette { align-items: flex-start; padding-top: 12vh; }
+.palette-box {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  width: min(32rem, 100%);
+  overflow: hidden;
+}
+.palette-input {
+  width: 100%; background: transparent; border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: var(--s4);
+  font-size: var(--t-md);
+}
+.palette-input:focus { outline: none; }
+.palette-list { max-height: 22rem; overflow-y: auto; padding: var(--s2); }
+.palette-item {
+  display: flex; align-items: center; gap: var(--s3);
+  width: 100%; text-align: left;
+  padding: var(--s2) var(--s3);
+  background: none; border: 0; border-radius: var(--radius);
+  color: var(--ink); font-size: var(--t-sm);
+  cursor: pointer;
+}
+.palette-item[data-active="true"] { background: var(--bronze-wash); color: var(--bronze); }
+.palette-item kbd {
+  margin-left: auto; font-family: var(--font-log); font-size: var(--t-xs);
+  color: var(--ink-faint); border: 1px solid var(--line); border-radius: 2px; padding: 0 0.35em;
+}
+
+/* ------------------------------------------------------------- the seal */
+
+.seal { width: 3rem; height: 3rem; flex: none; color: var(--wine); }
+.seal circle, .seal path { transition: opacity var(--mid) var(--ease); }
+
+/* --------------------------------------------------------- storage note */
+
+.storage-note {
+  display: flex; align-items: flex-start; gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--wine-edge);
+  border-left-width: 2px;
+  background: var(--wine-wash);
+  border-radius: var(--radius);
+  font-size: var(--t-sm);
+}
+.storage-note--ok { border-color: var(--line); background: transparent; color: var(--ink-faint); }
+.storage-note--unproven { border-color: var(--bronze-edge); background: var(--bronze-wash); }

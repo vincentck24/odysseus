@@ -1,0 +1,48 @@
+# Builds src/ into docs/ and publishes it to GitHub Pages.
+#
+# Set this up once: Settings → Pages → Source → GitHub Actions.
+#
+# There is nothing to install. The app has no dependencies: the Firebase SDK is
+# imported from gstatic at runtime, so the build is a single node script.
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main, claude/odysseus-protocol-webpage-9v954m]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test
+        run: node --test "test/*.test.mjs"
+      - name: Build
+        run: node build.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

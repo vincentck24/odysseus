@@ -1,0 +1,367 @@
+/* views.css — layouts particular to one screen. */
+
+/* --------------------------------------------------------- the day head */
+
+.dayhead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  /* Bleeds past the main padding so the sticky bar reaches the screen edges. */
+  margin: 0 calc(var(--s4) * -1);
+  padding: var(--s3) var(--s4);
+  background: color-mix(in srgb, var(--ground) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+/* On desktop the bar would end up wider than the column it heads, which reads
+   as a misalignment rather than a bleed — so it lines up with the content. */
+@media (min-width: 60rem) {
+  .dayhead { margin: 0; padding: var(--s4) 0 var(--s3); }
+}
+
+.dayhead-top { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.day-index {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1;
+}
+.day-index small { font-size: var(--t-sm); color: var(--ink-faint); font-weight: 500; margin-left: 0.15em; }
+.dayhead-date { font-size: var(--t-sm); color: var(--ink-dim); }
+.dayhead-emphasis {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--t-sm);
+  color: var(--ink-dim);
+}
+.dayhead-nav { display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
+
+/* The voyage strip: 30 ticks, the chronometer scale of the whole month. */
+.voyage {
+  display: flex;
+  gap: 2px;
+  margin-top: var(--s2);
+  height: 1.25rem;
+  align-items: flex-end;
+}
+.voyage-tick {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 45%;
+  background: var(--line);
+  border: 0;
+  padding: 0;
+  border-radius: 1px;
+  cursor: pointer;
+  position: relative;
+  transition: height var(--mid) var(--ease), background var(--fast) var(--ease);
+}
+.voyage-tick[data-place="Yerevan"] { background: color-mix(in srgb, var(--place-away) 48%, var(--line)); }
+.voyage-tick[data-done="true"] { background: var(--verdigris); height: 70%; }
+.voyage-tick[data-kind="trial"] { background: var(--wine); height: 80%; }
+.voyage-tick[data-kind="trial"][data-done="true"] { background: var(--verdigris); }
+.voyage-tick[data-today="true"] { background: var(--bronze); height: 100%; }
+.voyage-tick:hover { background: var(--bronze-bright); height: 100%; }
+
+/* ------------------------------------------------------------- the today */
+
+.today-section-label {
+  display: flex; align-items: center; gap: var(--s3);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin-top: var(--s2);
+}
+.today-section-label::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line-soft); }
+
+.constant-n {
+  flex: none;
+  width: 1.5rem; height: 1.5rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: var(--font-log);
+  font-size: var(--t-xs);
+  color: var(--ink-faint);
+}
+
+.dread-domains { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chip {
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  color: var(--ink-dim);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--fast) var(--ease);
+}
+.chip:hover { border-color: var(--bronze-edge); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--bronze-wash); border-color: var(--bronze); color: var(--bronze); }
+
+.log-grid { display: flex; flex-direction: column; gap: var(--s3); }
+.log-clock {
+  font-family: var(--font-log);
+  font-size: var(--t-xs);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.log-clock[data-over="true"] { color: var(--wine); }
+
+/* -------------------------------------------------------------- journey */
+
+.ring-wrap { display: flex; justify-content: center; padding: var(--s4) 0; }
+.ring { width: min(21rem, 82vw); height: auto; }
+.ring-seg { transition: fill var(--mid) var(--ease), opacity var(--mid) var(--ease); cursor: pointer; }
+.ring-seg:hover { opacity: 0.75; }
+.ring-center { text-anchor: middle; }
+.ring-center-num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 600; fill: var(--ink); }
+.ring-center-label { font-size: 0.62rem; letter-spacing: 0.14em; fill: var(--ink-faint); text-transform: uppercase; font-weight: 600; }
+
+/* The route: Mannheim → Yerevan → Mannheim. */
+.route { position: relative; padding: var(--s5) 0 var(--s4); }
+.route-line { height: 2px; background: var(--line); position: relative; border-radius: 1px; }
+.route-leg { position: absolute; top: 0; height: 100%; }
+.route-leg--away { background: color-mix(in srgb, var(--place-away) 55%, transparent); }
+.route-marker {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem; height: 0.75rem;
+  border-radius: 50%;
+  background: var(--bronze);
+  border: 2px solid var(--ground);
+  transform: translate(-50%, -50%);
+  transition: left var(--slow) var(--ease);
+  box-shadow: 0 0 0 3px var(--bronze-wash);
+}
+.route-stop { position: absolute; top: 100%; transform: translateX(-50%); padding-top: var(--s2); text-align: center; white-space: nowrap; }
+.route-stop-tick { position: absolute; bottom: 100%; left: 50%; width: 1px; height: var(--s2); background: var(--line-strong); }
+.route-labels { height: 3rem; }
+
+.heat { display: grid; gap: 2px; grid-template-columns: repeat(30, 1fr); }
+.heat-cell { aspect-ratio: 1; border-radius: 1px; background: var(--line-soft); }
+.heat-row-label { font-size: var(--t-xs); color: var(--ink-faint); }
+.heat-scroll { overflow-x: auto; padding-bottom: var(--s2); }
+.heat-table { min-width: 34rem; display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--s2) var(--s3); align-items: center; }
+
+/* --------------------------------------------------------------- trials */
+
+.trial-card { position: relative; }
+.trial-locked { display: flex; align-items: center; gap: var(--s4); }
+.trial-when { font-family: var(--font-log); font-size: var(--t-sm); color: var(--ink-dim); }
+.witness-list { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.witness {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--wine-edge);
+  background: var(--wine-wash);
+  border-radius: 100px;
+  font-size: var(--t-xs);
+  color: var(--wine);
+  font-weight: 600;
+}
+.witness button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; line-height: 1; opacity: 0.7; }
+.witness button:hover { opacity: 1; }
+
+.beats { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.beat {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--s3);
+  background: var(--ground);
+  display: flex; flex-direction: column; gap: var(--s2);
+  min-height: 6rem;
+}
+.beat-label { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--bronze); font-weight: 700; }
+.beat-glyph { font-family: var(--font-display); font-size: var(--t-2xl); color: var(--bronze-dim); text-align: center; line-height: 1; }
+
+/* No-notes mode: the beats stay, the words go. */
+.beats[data-nonotes="true"] .beat-text { display: none; }
+.beats:not([data-nonotes="true"]) .beat-glyph { display: none; }
+
+/* -------------------------------------------------------------- reading */
+
+.books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--s2); }
+.book {
+  display: flex; gap: var(--s3); align-items: flex-start;
+  padding: var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.book[data-done="true"] { border-color: var(--verdigris-edge); background: var(--verdigris-wash); }
+.book[data-today="true"] { border-color: var(--bronze); }
+.book-n {
+  flex: none; width: 1.75rem; height: 1.75rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 2px;
+  background: var(--surface-3);
+  font-family: var(--font-log); font-size: var(--t-sm); font-weight: 600;
+  color: var(--ink-dim);
+}
+.book[data-done="true"] .book-n { background: var(--verdigris); color: var(--ground-deep); }
+.book-text { font-size: var(--t-sm); line-height: 1.45; }
+.book-day { font-size: var(--t-xs); color: var(--ink-faint); font-family: var(--font-log); }
+
+/* ------------------------------------------------------------- evidence */
+
+.evidence-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+
+.domain-bar { display: grid; grid-template-columns: 9rem 1fr 2.5rem; gap: var(--s3); align-items: center; font-size: var(--t-sm); }
+.domain-bar .meter { height: 10px; border-radius: 2px; }
+
+.lines-list { display: flex; flex-direction: column; gap: var(--s2); }
+.line-entry {
+  display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: var(--t-sm);
+}
+.line-entry:last-child { border-bottom: 0; }
+.line-day { font-family: var(--font-log); font-size: var(--t-xs); color: var(--ink-faint); padding-top: 0.15em; }
+
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 2.5rem; }
+.spark-bar { flex: 1 1 0; background: var(--verdigris-wash); border-radius: 1px 1px 0 0; position: relative; min-height: 2px; }
+.spark-bar span { position: absolute; inset: auto 0 0 0; background: var(--verdigris); border-radius: 1px 1px 0 0; }
+
+/* --------------------------------------------------------------- ithaca */
+
+.domain-row { display: grid; gap: var(--s2); grid-template-columns: 1fr; }
+@media (min-width: 45rem) { .domain-row { grid-template-columns: 10rem 1fr; align-items: start; gap: var(--s3); } }
+
+.fear-row { display: grid; grid-template-columns: 1.75rem 1fr 6.5rem; gap: var(--s2); align-items: center; }
+.fear-row[data-top="true"] .fear-rank { background: var(--bronze); color: var(--ground-deep); border-color: var(--bronze); }
+.fear-rank {
+  display: flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem;
+  border: 1px solid var(--line); border-radius: 2px;
+  font-family: var(--font-log); font-size: var(--t-xs); color: var(--ink-faint);
+}
+.cost-slider { width: 100%; accent-color: var(--bronze); }
+
+/* --------------------------------------------------------------- audio */
+
+.recorder { display: flex; flex-direction: column; gap: var(--s3); }
+.wave {
+  height: 3.5rem;
+  background: var(--ground-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  width: 100%;
+  display: block;
+}
+.wave-card { transition: opacity var(--slow) var(--ease), filter var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.wave-card[data-destroying="true"] { opacity: 0; filter: blur(8px); transform: translateY(-8px); pointer-events: none; }
+
+.rec-dot {
+  width: 0.6rem; height: 0.6rem; border-radius: 50%;
+  background: var(--wine);
+  flex: none;
+}
+
+/* --------------------------------------------------------- odysseus day */
+
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: var(--s3);
+  padding-bottom: var(--s4);
+  position: relative;
+}
+.step::before {
+  content: "";
+  position: absolute;
+  left: 0.9375rem; top: 2rem; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.step:last-child::before { display: none; }
+.step-n {
+  width: 2rem; height: 2rem;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--ground);
+  font-family: var(--font-log); font-size: var(--t-xs);
+  color: var(--ink-faint);
+  z-index: 1;
+}
+.step[data-filled="true"] .step-n { background: var(--bronze); border-color: var(--bronze); color: var(--ground-deep); }
+.step[data-locked="true"] { opacity: 0.45; }
+
+/* ------------------------------------------------------------ the rules */
+
+.rule-row { display: grid; grid-template-columns: 2rem 1fr; gap: var(--s3); align-items: start; }
+.rule-n {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  color: var(--bronze);
+  text-align: right;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------- setup UI */
+
+.setup-progress { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.setup-step {
+  display: flex; align-items: center; gap: var(--s2);
+  font-size: var(--t-xs); font-weight: 600;
+  color: var(--ink-faint);
+}
+.setup-step[data-done="true"] { color: var(--verdigris); }
+
+/* ------------------------------------------------------- connect screen */
+
+.connect { max-width: 34rem; padding-top: var(--s6); }
+
+.code-row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+
+.code-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  background: var(--ground);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+  color: var(--ink);
+  font-family: var(--font-log);
+  font-size: var(--t-2xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  text-align: center;
+  transition: border-color var(--fast) var(--ease);
+}
+.code-input:focus { border-color: var(--bronze); outline: none; }
+.code-input::placeholder { color: var(--ink-faint); letter-spacing: 0.2em; }
+
+.rules-block {
+  margin: 0;
+  padding: var(--s3);
+  background: var(--ground-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-log);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+.rules-block code { white-space: pre; }
+
+/* --------------------------------------------------------- sync status */
+
+.sync-pill {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--t-xs); font-weight: 600;
+  color: var(--ink-faint);
+}
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); flex: none; }
+.sync-pill[data-state="live"] { color: var(--verdigris); }
+.sync-pill[data-state="live"] .sync-dot { background: var(--verdigris); }
+.sync-pill[data-state="local"] { color: var(--bronze); }
+.sync-pill[data-state="local"] .sync-dot { background: var(--bronze); }
+.sync-pill[data-state="connecting"] .sync-dot { background: var(--bronze); animation: pulseRec 1.2s ease-in-out infinite; }
