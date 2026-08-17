@@ -61,6 +61,17 @@
 .voyage-tick[data-kind="trial"] { background: var(--wine); height: 80%; }
 .voyage-tick[data-kind="trial"][data-done="true"] { background: var(--verdigris); }
 .voyage-tick[data-today="true"] { background: var(--bronze); height: 100%; }
+
+/* The day on screen. Marked with a ring rather than a fill so it stays legible
+   on top of whatever the tick already says — done, missed, trial — and so that
+   on the real today, where both marks land on one tick, neither is lost. */
+.voyage-tick[data-viewing="true"] {
+  height: 100%;
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
 .voyage-tick:hover { background: var(--bronze-bright); height: 100%; }
 
 /* ------------------------------------------------------------- the today */

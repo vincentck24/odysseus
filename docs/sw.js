@@ -11,7 +11,7 @@
  * be left running yesterday's app.
  */
 
-const CACHE_NAME = 'odysseus-2f218511a3ab';
+const CACHE_NAME = 'odysseus-41a82e914651';
 
 const SHELL = [
   './',

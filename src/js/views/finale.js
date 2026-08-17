@@ -15,6 +15,7 @@ import { state, save, auditEvidence, currentDay } from '../state.js';
 import { ODYSSEUS_DAY, AUDIT, DOMAINS } from '../content.js';
 import { keptPlayer, recorder, BASELINE_ID, BASELINE_30_ID } from '../audio.js';
 import { RETEST, formatDate, dateOfDay, TOTAL_DAYS } from '../schedule.js';
+import { dayHead } from './today.js';
 
 /* --------------------------------------------------------------- day 29 */
 
@@ -86,7 +87,8 @@ function decisionCard(entry, index, ctx) {
 
 export function odysseusDayView(ctx) {
   const d = state.day29;
-  return el('div.view', {}, [
+  return el('div.view.view--today', {}, [
+    dayHead(ctx),
     el('div.stack-sm', {}, [
       el('h2', { text: ODYSSEUS_DAY.title }),
       el('p.muted.small', { text: ODYSSEUS_DAY.text }),
@@ -180,7 +182,8 @@ export function auditView(ctx) {
   };
   closeBtn.classList.toggle('hidden', countRules() < 5);
 
-  return el('div.view', {}, [
+  return el('div.view.view--today', {}, [
+    dayHead(ctx),
     el('div.stack-sm', {}, [
       el('h2', { text: 'The audit' }),
       el('p.muted.small', { text: `Day 30 · ${formatDate(dateOfDay(30), { year: true })}` }),

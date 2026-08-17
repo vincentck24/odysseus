@@ -914,6 +914,17 @@ button, input, textarea, select {
 .voyage-tick[data-kind="trial"] { background: var(--wine); height: 80%; }
 .voyage-tick[data-kind="trial"][data-done="true"] { background: var(--verdigris); }
 .voyage-tick[data-today="true"] { background: var(--bronze); height: 100%; }
+
+/* The day on screen. Marked with a ring rather than a fill so it stays legible
+   on top of whatever the tick already says — done, missed, trial — and so that
+   on the real today, where both marks land on one tick, neither is lost. */
+.voyage-tick[data-viewing="true"] {
+  height: 100%;
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
 .voyage-tick:hover { background: var(--bronze-bright); height: 100%; }
 
 /* ------------------------------------------------------------- the today */
@@ -4303,7 +4314,12 @@ function dayHead(ctx) {
         place: p.place,
         kind: p.kind,
         done: String(prog.complete),
+        // Two different facts, and the strip has to show both. `today` is the
+        // real calendar day and never moves; `viewing` is the day on screen.
+        // Without the second, the strip looks identical on every day and
+        // navigating appears to do nothing at all.
         today: String(p.day === today),
+        viewing: String(p.day === n),
       },
       onclick: () => ctx.goDay(p.day),
     }));
@@ -5917,6 +5933,7 @@ function ithacaView(ctx) {
 
 
 
+
 /* --------------------------------------------------------------- day 29 */
 
 function decisionCard(entry, index, ctx) {
@@ -5987,7 +6004,8 @@ function decisionCard(entry, index, ctx) {
 
 function odysseusDayView(ctx) {
   const d = state.day29;
-  return el('div.view', {}, [
+  return el('div.view.view--today', {}, [
+    dayHead(ctx),
     el('div.stack-sm', {}, [
       el('h2', { text: ODYSSEUS_DAY.title }),
       el('p.muted.small', { text: ODYSSEUS_DAY.text }),
@@ -6081,7 +6099,8 @@ function auditView(ctx) {
   };
   closeBtn.classList.toggle('hidden', countRules() < 5);
 
-  return el('div.view', {}, [
+  return el('div.view.view--today', {}, [
+    dayHead(ctx),
     el('div.stack-sm', {}, [
       el('h2', { text: 'The audit' }),
       el('p.muted.small', { text: `Day 30 · ${formatDate(dateOfDay(30), { year: true })}` }),

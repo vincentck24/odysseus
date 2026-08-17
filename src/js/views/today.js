@@ -41,7 +41,12 @@ export function dayHead(ctx) {
         place: p.place,
         kind: p.kind,
         done: String(prog.complete),
+        // Two different facts, and the strip has to show both. `today` is the
+        // real calendar day and never moves; `viewing` is the day on screen.
+        // Without the second, the strip looks identical on every day and
+        // navigating appears to do nothing at all.
         today: String(p.day === today),
+        viewing: String(p.day === n),
       },
       onclick: () => ctx.goDay(p.day),
     }));
