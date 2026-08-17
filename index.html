@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>The Odysseus Protocol</title>
+<!--
+  A signpost, not the app.
+
+  GitHub Pages can be configured three ways, and only one of them runs this
+  repo's Actions workflow:
+
+    Source: GitHub Actions          -> the workflow publishes docs/ as the site
+                                       root. This file is never served.
+    Deploy from a branch, /docs     -> Pages serves docs/ directly. This file is
+                                       never served.
+    Deploy from a branch, / (root)  -> Pages serves the repo root, and lands
+                                       here. Hence the redirect below.
+
+  The app itself is in docs/. For the tidiest URL set the source to GitHub
+  Actions; everything works either way.
+-->
+<link rel="canonical" href="./docs/" />
+<meta http-equiv="refresh" content="0; url=./docs/" />
+<style>
+  :root { color-scheme: dark light; }
+  body {
+    margin: 0; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    background: #090e13; color: #e6e3da;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+    text-align: center; padding: 2rem; line-height: 1.55;
+  }
+  a { color: #c7952f; font-weight: 600; }
+</style>
+</head>
+<body>
+  <p>
+    The Odysseus Protocol lives in <a href="./docs/">docs/</a>.<br />
+    Taking you there now.
+  </p>
+  <script>location.replace('./docs/');</script>
+</body>
+</html>

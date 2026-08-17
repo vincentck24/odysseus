@@ -2,5 +2,6 @@ node_modules/
 .DS_Store
 *.log
 
-# Built by build.js and published by Actions; not committed.
-docs/
+# docs/ IS committed. GitHub Pages can be served three ways and only one of
+# them runs our Actions workflow; committing the build means a branch source
+# ("Deploy from a branch" -> main -> /docs) works without any workflow at all.
